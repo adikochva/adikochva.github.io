@@ -2369,6 +2369,13 @@ var qrcode = function() {
       'סורקים בטלפון – יופיע בשם "Mizrachi: מזראחי שחזור". לא משתמשים בו לשום דבר אחר.', 'Mizrachi:מזראחי שחזור'));
     out.append(card('3️⃣ סיסמת ההצפנה של הגיבויים', 'BACKUP_PASSPHRASE', passphrase(),
       'כותבים על דף בכותרת "מזראחי – סיסמת הגיבויים" (לערכת החירום) ← "להעתיק" ← לגיטהאב. בלעדיה אי אפשר לפתוח אף גיבוי.', null));
+    const pw = passphrase().replace(/-/g, '');
+    out.append(card('4️⃣ סיסמה למשתמש הגיבוי (קריאה בלבד)', '(חלק מ־DB_READ_URL)', pw,
+      'לא שומרים בטלפון. בישיבה: מעתיקים את השורה שמתחת ל־SQL Editor של Supabase, ואת הסיסמה לכתובת החיבור DB_READ_URL.', null));
+    const sql = document.createElement('div'); sql.className = 'card';
+    sql.innerHTML = '<b>שורת ה־SQL לסיסמה הזו</b><code></code>';
+    sql.querySelector('code').textContent = "alter role backup_reader with password '" + pw + "';";
+    out.append(sql);
     window.onbeforeunload = () => 'הקודים יאבדו אם הדף ייסגר';
   };
 </script>
