@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- בלי שום חיבור לרשת: הדף לא יכול לשלוח כלום החוצה (וכדאי גם להעביר את הטלפון למצב טיסה לפני הפתיחה) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>מזראחי – יצירת קודים סודיים</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #F6F1E7; color: #1f2a26; margin: 0; padding: 16px; line-height: 1.6; }
+  h1 { color: #2F5D50; font-size: 22px; }
+  .card { background: #fff; border-radius: 14px; padding: 14px; margin: 14px 0; box-shadow: 0 1px 4px #0001; }
+  code { display: block; direction: ltr; text-align: left; background: #eef3f1; padding: 10px; border-radius: 8px; word-break: break-all; font-size: 15px; user-select: all; }
+  button { background: #2F5D50; color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; font-size: 15px; margin-top: 8px; }
+  .warn { color: #A85A33; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>🔐 מזראחי – יצירת הקודים הסודיים</h1>
+<p class="warn">פותחים את הדף הזה במצב טיסה. הוא יוצר את הסודות רק בטלפון שלך, ולא שולח אותם לשום מקום. Claude לא רואה אותם.</p>
+<p>כל סוד מעתיקים לשני מקומות: (1) לסודות של מאגר ה־ops בגיטהאב (בשם שכתוב), (2) לאפליקציית האימות או למנהל הסיסמאות. ואז מדפיסים לערכת החירום.</p>
+<div id="out"></div>
+<button id="again">ליצור סודות חדשים</button>
+<script>
+  const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  function b32(bytes) {
+    let bits = 0, value = 0, out = '';
+    for (const b of bytes) { value = (value << 8) | b; bits += 8; while (bits >= 5) { out += B32[(value >>> (bits - 5)) & 31]; bits -= 5; } }
+    if (bits > 0) out += B32[(value << (5 - bits)) & 31];
+    return out;
+  }
+  function rand(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function passphrase() {
+    // 32 תווים אקראיים (בערך 190 ביט) – לא מילים, כי אין כאן מילון. מודפסים בקבוצות של 4 כדי שיהיה קל להעתיק ביד.
+    const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+    const r = rand(32); let s = '';
+    for (let i = 0; i < 32; i++) { s += abc[r[i] % abc.length]; if (i % 4 === 3 && i < 31) s += '-'; }
+    return s;
+  }
+  function card(title, name, value, how) {
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = '<b></b><p></p><code></code><button>להעתיק</button>';
+    d.querySelector('b').textContent = title + ' – בגיטהאב בשם ' + name;
+    d.querySelector('p').textContent = how;
+    d.querySelector('code').textContent = value;
+    d.querySelector('button').onclick = () => navigator.clipboard && navigator.clipboard.writeText(value);
+    return d;
+  }
+  function make() {
+    const out = document.getElementById('out'); out.innerHTML = '';
+    out.append(card('1️⃣ קוד אישור לשינויים במסד', 'TOTP_DB_SECRET', b32(rand(20)),
+      'באפליקציית האימות: "הוספת קוד" ← "הזנת מפתח" ← שם: מזראחי מסד ← מדביקים. (סוג: לפי זמן)'));
+    out.append(card('2️⃣ קוד שני – רק לשחזור בחירום', 'TOTP_RESTORE_SECRET', b32(rand(20)),
+      'עוד רשומה באפליקציית האימות, בשם: מזראחי שחזור. לא משתמשים בה לשום דבר אחר.'));
+    out.append(card('3️⃣ סיסמת ההצפנה של הגיבויים', 'BACKUP_PASSPHRASE', passphrase(),
+      'למנהל הסיסמאות + מודפס בערכת החירום. בלעדיה אי אפשר לפתוח אף גיבוי – גם לא אנחנו.'));
+  }
+  document.getElementById('again').onclick = make;
+  make();
+</script>
+</body>
+</html>
